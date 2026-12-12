@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Energy 1 Fasa</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#353c4e;--mut:#8a93a6;--line:#eceef3;--side:#404e67;--acc:#01a9ac;--ok:#0ac282;--okbg:#e2f9f0;--bad:#fe5d70;--badbg:#ffeaed;--off:#8b93a1;--offbg:#eef0f4;--sim:#a5661a;--simbg:#fff5e6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+aside{position:fixed;inset:0 auto 0 0;width:232px;background:var(--side);color:#fff;display:flex;flex-direction:column;z-index:5}
+.brand{padding:20px 18px;border-bottom:1px solid #243449}
+.brand b{display:block;font-size:15px;letter-spacing:.4px}
+.brand small{color:#8fa3bb}
+nav{padding:12px 10px;display:flex;flex-direction:column;gap:4px}
+nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:11px 12px;border-radius:8px;color:#b9c8da}
+nav button svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button:hover{background:#1a2a3e}
+nav button.on{background:var(--acc);color:#fff}
+nav button:focus-visible{outline:2px solid #7cc0ff}
+nav .s{display:none}
+aside footer{margin-top:auto;padding:16px 18px;color:#8fa3bb;font-size:12px}
+main{margin-left:232px;padding:20px 24px 40px;max-width:1440px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+h1{font-size:20px}
+h2{font-size:14px;margin-bottom:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut)}
+#clock{font-variant-numeric:tabular-nums;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 11px;border-radius:99px;background:var(--offbg);color:var(--off);font-weight:600;font-size:12px}
+.chip::before{content:"●";margin-right:6px}
+.ok{background:var(--okbg)!important;color:var(--ok)!important}
+.bad{background:var(--badbg)!important;color:var(--bad)!important}
+.banner{padding:10px 14px;border-radius:10px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.banner.sim{background:var(--simbg);color:var(--sim);border:1px solid #efd58a}
+.banner.alarm{background:var(--bad);color:#fff}
+.banner.off{background:var(--offbg);color:#48525f}
+[hidden]{display:none!important}
+.page{display:none}.page.on{display:block}
+.grid{display:grid;gap:14px;margin-bottom:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.grid>.card{margin:0}
+section>.card{margin-bottom:14px}
+.metric span{color:var(--mut);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.metric div{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.metric small{font-size:15px;color:var(--mut);margin-left:4px;font-weight:500}
+.metric.alert{border-color:var(--bad);background:var(--badbg)}
+.stale .metric div{color:var(--off)}
+.cost div{font-size:22px}
+svg.chart{width:100%;height:150px;display:block}
+.chart text{font-size:10px;fill:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+button.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:8px;cursor:pointer}
+button.btn:hover:not(:disabled){filter:brightness(.95)}
+button.btn:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--acc)!important;border-color:var(--acc)!important;color:#fff!important}
+button.green{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}
+button.red{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
+button.big{font-size:22px;padding:24px;flex:1;min-width:130px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{font:inherit;font-weight:600;border:0;background:#fff;padding:10px 22px;cursor:pointer}
+.seg button.on{background:var(--side);color:#fff}
+.seg button:disabled{cursor:not-allowed;opacity:.5}
+.lamp{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:600}
+.lamp i{width:58px;height:58px;border-radius:50%;background:#cfd5dd;border:5px solid #9aa4b0}
+.lamp.g i{background:#22c766;box-shadow:0 0 18px #22c766}
+.lamp.r i{background:#ef3b3b;box-shadow:0 0 18px #ef3b3b}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:12px;color:var(--mut);background:#f7f9fb}
+td.l,th.l{text-align:left}
+label{display:block;font-weight:600;font-size:12px;color:var(--mut);margin-bottom:10px}
+input,select{font:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-top:4px;background:#fff;color:var(--ink)}
+input[type=checkbox]{width:auto;margin:0 6px 0 0}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.days label{margin:0;border:1px solid var(--line);border-radius:7px;padding:6px 9px;color:var(--ink)}
+.slot{border:1px solid var(--line);border-radius:10px;padding:14px}
+.slot.empty{border-style:dashed;color:var(--mut);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:150px}
+.slot time{font-size:20px;font-weight:700}
+.hint{color:var(--mut);font-size:12px;margin-top:8px}
+dialog{margin:auto;border:0;border-radius:14px;padding:22px;width:min(440px,92vw);box-shadow:0 20px 60px #0005;color:var(--ink)}
+dialog::backdrop{background:#0b142099}
+dialog h3{margin-bottom:8px}
+#toast{position:fixed;right:16px;bottom:16px;background:var(--side);color:#fff;padding:11px 16px;border-radius:9px;z-index:20;max-width:80vw}
+/* ---------- tema admin terang ---------- */
+body{font-family:"Open Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+aside{background:#fff;color:var(--ink);box-shadow:0 0 24px #44516a18;overflow-y:auto}
+.brand{background:var(--side);color:#fff;border:0;padding:15px 20px}.brand b{font-size:17px}.brand small{color:#c3cbdc}
+.navlabel{padding:18px 22px 4px;color:var(--mut);font-size:13px}
+nav{padding:6px 0;gap:0}
+nav button{border-radius:0;color:var(--ink);padding:13px 20px;border-left:3px solid transparent}
+nav button:hover{background:#f6f7fb}
+nav button.on{background:#fff6f2;color:#fe7a47;border-left-color:#fe5d70;font-weight:600}
+aside footer{color:var(--mut)}
+main{max-width:none;padding-top:0}
+header{background:#fff;margin:0 -24px 22px;padding:14px 24px;box-shadow:0 2px 14px #44516a12;align-items:center}
+h1{font-size:17px}#clock{font-size:12px}
+h2{color:var(--ink);text-transform:none;letter-spacing:0;font-size:15px;font-weight:600}
+.card{border:0;border-radius:5px;box-shadow:0 1px 20px #45566c14;padding:20px}
+.grid{gap:22px;margin-bottom:22px}section>.card{margin-bottom:22px}
+.stat{border-radius:5px;color:#fff;overflow:hidden;box-shadow:0 1px 20px #45566c22}
+.stat .top{padding:20px 20px 16px;display:flex;justify-content:space-between;align-items:center}
+.stat b{display:block;font-size:27px;font-weight:600;font-variant-numeric:tabular-nums}.stat b small{font-size:15px;margin-left:4px;font-weight:400}
+.stat svg{width:34px;height:34px;fill:#fff;flex:none}
+.stat .foot{border-top:1px solid #ffffff66;background:#ffffff1f;padding:10px 20px;font-size:12px}
+.c0{background:linear-gradient(to right,#fe9365,#feb798)}.c1{background:linear-gradient(to right,#0ac282,#0df3a3)}
+.c2{background:linear-gradient(to right,#fe5d70,#fe909d)}.c3{background:linear-gradient(to right,#01a9ac,#01dbdf)}
+.stat.alert{outline:3px solid #b3132a}.stat.alert .foot{background:#b3132a;font-weight:700}
+.stale .stat{background:#9aa2b1}
+.main2{grid-template-columns:minmax(0,3fr) minmax(220px,1fr)}
+.tabs{display:flex;gap:6px}.tabs button{font:inherit;font-size:12px;border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:4px;padding:6px 12px;cursor:pointer}
+.tabs button.on{background:var(--side);border-color:var(--side);color:#fff}
+.sidecard{display:flex;flex-direction:column;gap:14px;text-align:center}
+.ring{width:116px;height:116px;margin:4px auto 0;border-radius:50%;border:5px dashed var(--c);display:grid;place-items:center}
+.ring span{width:84px;height:84px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:12px}
+.kv div+div{border-left:1px solid var(--line)}.kv small{display:block;color:var(--mut);font-size:11px}.kv b{font-size:14px}.kv .hot{color:var(--bad)}
+.sidecard .btn{margin-top:auto;background:#fe9365;border-color:#fe9365;color:#fff;padding:13px}
+.cost.grid{gap:0}.cost .metric{border:0;box-shadow:none;border-radius:0;border-left:1px solid var(--line);padding:4px 18px}.cost .metric:first-child{border:0;padding-left:0}
+.metric span{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px}.cost div{color:var(--acc)}
+th{background:#fff;color:var(--ink);border-bottom:2px solid var(--line)}
+button.btn{border-radius:4px}
+@media(max-width:1100px){.main2{grid-template-columns:1fr}}
+@media(max-width:760px){header{margin:-14px -12px 14px;padding:12px}.navlabel{display:none}nav{padding:0}nav button{border-left:0;border-top:3px solid transparent}nav button.on{border-top-color:#fe5d70}.grid{gap:12px;margin-bottom:12px}.stat b{font-size:21px}.stat svg{display:none}.stat .top,.stat .foot{padding-left:12px;padding-right:12px}.cost.grid{gap:14px}.cost .metric{border:0;padding:0}}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}}
+@media(max-width:760px){
+aside{inset:auto 0 0 0;width:auto}
+.brand,aside footer{display:none}
+nav{flex-direction:row;padding:6px;gap:2px}
+nav button{flex:1;flex-direction:column;gap:3px;padding:7px 2px;font-size:11px;text-align:center}
+nav .f{display:none}nav .s{display:inline}
+main{margin:0;padding:14px 12px 90px}
+.g2{grid-template-columns:1fr}
+.metric div{font-size:24px}
+#toast{bottom:80px}
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><b>SMART ENERGY</b><small>Monitoring &amp; Control 1 Fasa</small></div>
+  <div class="navlabel">Navigasi</div>
+  <nav id="nav">
+    <button class="on" data-p="0"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span class="f">Monitoring &amp; Data</span><span class="s">Monitor</span></button>
+    <button data-p="1"><svg viewBox="0 0 24 24"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0"/></svg><span class="f">Kontrol Beban</span><span class="s">Kontrol</span></button>
+    <button data-p="2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><span class="f">Penjadwalan</span><span class="s">Jadwal</span></button>
+    <button data-p="3"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg><span class="f">Pengaturan &amp; Proteksi</span><span class="s">Proteksi</span></button>
+  </nav>
+  <footer>PBL Kelompok A<br>ESP32-S3 · PZEM-004T · DS18B20 · DS3231</footer>
+</aside>
+
+<main>
+<header>
+  <div><h1>SMART ENERGY MONITORING &amp; CONTROL 1 FASA</h1><div id="clock">–</div></div>
+  <div class="chips">
+    <span class="chip" id="cConn"></span><span class="chip" id="cLoad"></span>
+    <span class="chip" id="cMode"></span><span class="chip" id="cSys"></span>
+  </div>
+</header>
+<div class="banner sim" id="simBar" hidden>
+  <span><b>MODE SIMULASI</b> — angka di halaman ini bukan data aktual dari perangkat.</span>
+  <div class="row"><label style="margin:0;color:inherit">Uji gangguan:
+    <select id="simFault" style="width:auto;margin:0 0 0 6px">
+      <option value="">Normal</option><option value="OC">Arus lebih</option><option value="OV">Tegangan lebih</option><option value="UV">Tegangan kurang</option><option value="OT">Suhu berlebih</option>
+    </select>
+  </label><button class="btn" id="simOff">Matikan simulasi</button></div>
+</div>
+<div class="banner off" id="offBar" hidden><span><b id="offTitle"></b> <span id="offText"></span></span><button class="btn" id="simOn">Tampilkan simulasi</button></div>
+<div class="banner alarm" id="alarmBar" hidden><b id="alarmText"></b><button class="btn" data-act="reset">Reset Gangguan</button></div>
+
+<!-- 1 -->
+<section class="page on">
+  <div class="grid g4" id="metrics"></div>
+  <div class="grid main2">
+    <div class="card"><div class="row between"><h2 style="margin:0">Grafik pembacaan sensor</h2>
+      <div class="tabs" id="tabs"><button class="on" data-k="0">Tegangan</button><button data-k="1">Arus</button><button data-k="2">Daya</button></div></div>
+      <div id="charts" style="margin-top:14px"></div></div>
+    <div class="card sidecard"><h2 style="margin:0">Status sistem</h2><div id="side"></div><button class="btn" id="dlSide">Unduh Data (CSV)</button></div>
+  </div>
+  <div class="card"><h2>Estimasi biaya listrik</h2>
+    <div class="grid g4 cost" style="margin:0" id="costs"></div>
+    <div class="hint" id="tarifNote"></div>
+  </div>
+  <div class="card">
+    <div class="row between"><h2 style="margin:0">Akuisisi data (tiap 10 detik)</h2>
+      <div class="row"><button class="btn primary" id="dlData">Unduh CSV</button><button class="btn" id="clrData">Hapus data</button></div></div>
+    <div class="scroll" style="margin-top:12px"><table>
+      <thead><tr><th>No</th><th class="l">Waktu &amp; tanggal</th><th>Tegangan (V)</th><th>Arus (A)</th><th>Daya (W)</th><th>Energi (kWh)</th><th>Frekuensi (Hz)</th><th>Faktor daya</th><th>Suhu (°C)</th></tr></thead>
+      <tbody id="dataRows"></tbody></table></div>
+    <div class="row between" style="margin-top:10px"><span class="hint" id="dataInfo"></span>
+      <div class="row"><button class="btn" id="prev">‹ Lebih baru</button><button class="btn" id="next">Lebih lama ›</button></div></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="page">
+  <div class="grid g2">
+    <div class="card"><h2>Perintah beban</h2>
+      <div class="row"><button class="btn big green" data-act="on">ON</button><button class="btn big red" data-act="off">OFF</button></div>
+      <div class="hint" id="ctlHint"></div>
+    </div>
+    <div class="card"><h2>Mode operasi</h2>
+      <div class="seg"><button id="mMan" data-mode="manual">Manual</button><button id="mAuto" data-mode="auto">Auto</button></div>
+      <div class="hint">Manual: beban diatur lewat tombol ON/OFF. Auto: beban mengikuti jadwal RTC DS3231.</div>
+    </div>
+  </div>
+  <div class="card"><h2>Indikator</h2>
+    <div class="grid g3" style="margin:0">
+      <div class="lamp" id="lLoad"><i></i><span></span></div>
+      <div class="lamp" id="lFault"><i></i><span></span></div>
+      <div class="lamp" id="lMode"><i></i><span></span></div>
+    </div>
+  </div>
+  <div class="card"><h2>Kondisi kontaktor</h2><p id="contactor"></p></div>
+  <div class="card" style="border-left:5px solid var(--bad)"><b>Keselamatan: Emergency Stop hanya berupa tombol fisik.</b><p class="hint">Tombol tersebut memutus koil kontaktor secara langsung (hardwired), tidak melalui ESP32-S3 maupun website. Status di halaman ini adalah perintah dari ESP32-S3, sehingga tidak mendeteksi penekanan Emergency Stop.</p></div>
+</section>
+
+<!-- 3 -->
+<section class="page">
+  <div class="card">
+    <div class="row between"><h2 style="margin:0">Daftar jadwal <span id="slotCount"></span></h2>
+      <div class="row"><button class="btn" id="addSlot">+ Tambah jadwal</button><button class="btn primary" id="saveSlot">Simpan ke perangkat</button></div></div>
+    <p class="hint" id="slotDirty" hidden style="color:var(--bad)">Ada perubahan yang belum disimpan ke perangkat.</p>
+    <div class="grid g2" style="margin:12px 0 0" id="slots"></div>
+    <p class="hint">Jadwal disimpan di ESP32-S3 dan dijalankan berdasarkan RTC DS3231, tetap berjalan tanpa Wi-Fi. Jadwal hanya berlaku pada mode Auto. Jika waktu OFF lebih kecil dari waktu ON, beban menyala melewati tengah malam.</p>
+  </div>
+  <div class="card row between"><div><b>Jam perangkat (RTC)</b><div class="hint" id="rtcNow">–</div></div>
+    <button class="btn" id="syncTime">Samakan dengan jam browser</button></div>
+</section>
+
+<!-- 4 -->
+<section class="page">
+  <div class="grid g2">
+    <form class="card" id="fProt"><h2>Batas proteksi</h2>
+      <div class="grid g2" style="margin:0">
+        <label>Over Current (A)<input name="oc" type="number" step="0.1" min="0.5" max="100" required></label>
+        <label>Over Voltage (V)<input name="ov" type="number" step="1" min="200" max="280" required></label>
+        <label>Under Voltage (V)<input name="uv" type="number" step="1" min="100" max="220" required></label>
+        <label>Over Temperature (°C)<input name="ot" type="number" step="1" min="30" max="100" required></label>
+      </div>
+      <button class="btn primary">Simpan batas</button>
+      <p class="hint" id="activeLimits"></p>
+    </form>
+    <div class="card"><h2>Indikator &amp; alarm</h2>
+      <div class="grid g3" style="margin:0"><div class="lamp" id="iLoad"><i></i><span></span></div><div class="lamp" id="iFault"><i></i><span></span></div><div class="lamp" id="iProt"><i></i><span></span></div></div>
+      <p style="margin-top:14px" id="faultInfo"></p>
+      <p class="hint">Di panel: buzzer alarm gangguan serta lampu 22 mm "Beban ON" dan "Gangguan". Proteksi diproses lokal di ESP32-S3 (target respons ≤ 1 detik), tidak bergantung internet.</p>
+    </div>
+  </div>
+  <div class="grid g2">
+    <form class="card" id="fWifi"><h2>Wi-Fi &amp; mode AP</h2>
+      <p id="wifiStat" style="margin-bottom:10px"></p>
+      <label>SSID Wi-Fi<input name="ssid" maxlength="32" required></label>
+      <label>Password Wi-Fi<input name="password" type="password" maxlength="63" placeholder="minimal 8 karakter, kosongkan jika terbuka"></label>
+      <button class="btn primary" id="wifiBtn">Simpan Wi-Fi</button>
+      <p class="hint">Mode AP: hubungkan HP/laptop ke hotspot <b>SmartEnergy-AP</b>, lalu buka <b>http://192.168.4.1</b> untuk mengatur perangkat.</p>
+    </form>
+    <div>
+      <form class="card" id="fTarif" style="margin-bottom:14px"><h2>Tarif listrik</h2>
+        <label>Tarif per kWh (Rp)<input name="tarif" type="number" step="0.01" min="0" required></label>
+        <button class="btn primary">Simpan tarif</button>
+      </form>
+      <form class="card" id="fMqtt"><h2>Koneksi dashboard daring (MQTT)</h2>
+        <label>URL broker (WebSocket)<input name="url" placeholder="wss://xxxx.hivemq.cloud:8884/mqtt"></label>
+        <div class="grid g2" style="margin:0"><label>Username<input name="user" autocomplete="off"></label><label>Password<input name="pass" type="password" autocomplete="off"></label></div>
+        <label>ID perangkat<input name="id" placeholder="kelompokA"></label>
+        <div class="row"><button class="btn primary">Hubungkan</button><button type="button" class="btn" id="useSim">Putuskan broker</button></div>
+        <p class="hint" id="linkStat"></p>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row between"><h2 style="margin:0">Log kejadian</h2><button class="btn primary" id="dlLog">Unduh log CSV</button></div>
+    <div class="scroll" style="margin-top:12px;max-height:380px"><table><thead><tr><th class="l">Waktu</th><th class="l">Kejadian</th><th class="l">Keterangan</th></tr></thead><tbody id="logRows"></tbody></table></div>
+    <p class="hint">Disimpan di flash ESP32-S3 (LittleFS). Halaman menampilkan 30 kejadian terakhir; file lengkap diunduh lewat mode AP.</p>
+  </div>
+</section>
+</main>
+
+<dialog id="dlg"><h3 id="dTitle"></h3><p id="dText"></p>
+  <div class="row" style="justify-content:flex-end;margin-top:18px"><button class="btn" id="dNo">Batal</button><button class="btn primary" id="dYes">Ya, lanjutkan</button></div></dialog>
+<dialog id="edit"><form id="fSlot"><h3>Jadwal</h3>
+  <div class="grid g2" style="margin:12px 0 0"><label>Waktu ON<input type="time" name="on" required></label><label>Waktu OFF<input type="time" name="off" required></label></div>
+  <label>Hari operasi</label><div class="days" id="dayBoxes"></div>
+  <label><input type="checkbox" name="en">Jadwal aktif</label>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="eNo">Batal</button><button class="btn primary">Terapkan</button></div></form></dialog>
+<div id="toast" hidden></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const stamp=(d=new Date())=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+const DAYS=['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const FAULT={OC:'Arus berlebih (Over Current)',OV:'Tegangan berlebih (Over Voltage)',UV:'Tegangan kurang (Under Voltage)',OT:'Suhu panel berlebih (Over Temperature)',SENSOR:'Sensor tidak terbaca'};
+const EVENT={BEBAN_ON:'Beban ON',BEBAN_OFF:'Beban OFF',JADWAL:'Jadwal dijalankan',OC:'Gangguan over-current',OV:'Gangguan over-voltage',UV:'Gangguan under-voltage',OT:'Gangguan suhu berlebih',SENSOR:'Gangguan sensor',RESET:'Reset gangguan'};
+const METRICS=[['v','Tegangan','V',1],['i','Arus','A',2],['p','Daya aktif','W',1],['e','Energi','kWh',3],['f','Frekuensi','Hz',1],['pf','Faktor daya','',2],['temp','Suhu panel','°C',1]];
+
+let local=false, mode='none', data=null, lastRx=0, cfg={oc:10,ov:242,uv:198,ot:60,tarif:1444.70,ssid:'',sched:[]}, log=[];
+const DEFAULTS={...cfg};
+let draft=[], dirty=false, page=0, series=[], rows=[], lastRow=0, recKey='';
+
+/* ---------- Simulator (meniru logika firmware) ---------- */
+const sim={
+  d:{relay:false,mode:'manual',fault:'',e:12.4,eDay:1.82,eMonth:38.6,wifi:false,ip:'',rtcOk:true},
+  cfg:store.get('sem_simcfg',{oc:10,ov:242,uv:198,ot:60,tarif:1444.70,ssid:'',sched:[{on:'07:00',off:'16:00',days:31,en:false}]}),
+  log:[],inject:'',offset:0,last:Date.now(),
+  add(type,detail){this.log.unshift({t:this.time(),type,detail});this.log.length=Math.min(this.log.length,30)},
+  time(){return stamp(new Date(Date.now()+this.offset))},
+  relay(on,why){if(this.d.relay!==on){this.d.relay=on;this.add(on?'BEBAN_ON':'BEBAN_OFF',why)}},
+  step(){
+    const d=this.d,c=this.cfg,now=Date.now(),dt=(now-this.last)/1000;this.last=now;
+    const r=a=>(Math.random()-.5)*a, x=this.inject;
+    const v=x==='OV'?c.ov+8:x==='UV'?c.uv-12:220+r(5);
+    const i=d.relay?(x==='OC'?c.oc+2:Math.min(6.2,c.oc*.7)+r(.3)):0;
+    const temp=x==='OT'?c.ot+6:(d.relay?38:31)+r(.8);
+    const pf=d.relay?.93+r(.03):0;
+    let f='';
+    if(v>c.ov)f='OV';else if(v<c.uv)f='UV';else if(i>c.oc)f='OC';else if(temp>c.ot)f='OT';
+    if(f&&!d.fault){d.fault=f;this.add(f,`V=${v.toFixed(1)} I=${i.toFixed(2)} T=${temp.toFixed(1)}`);this.relay(false,'Proteksi')}
+    if(!d.fault&&d.mode==='auto'){const want=scheduleActive(c.sched,new Date(now+this.offset));if(want!==d.relay){this.add('JADWAL',want?'Jadwal ON':'Jadwal OFF');this.relay(want,'Jadwal')}}
+    const p=v*i*pf, dE=p*dt/3600000;d.e+=dE;d.eDay+=dE;d.eMonth+=dE;
+    return {...d,t:this.time(),v,i,p,f:50+r(.1),pf,temp};
+  },
+  send(path,body){
+    const d=this.d;
+    if(path==='cmd'){
+      if(body.cmd==='mode'){d.mode=body.mode;if(body.mode==='manual')this.relay(false,'Ganti mode')}
+      else if(body.cmd==='reset'){if(this.inject)return{ok:false,msg:'Kondisi gangguan masih ada'};d.fault='';this.add('RESET','Dari dashboard')}
+      else if(body.cmd==='on'){if(d.fault)return{ok:false,msg:'Ada gangguan, reset dahulu'};if(d.mode!=='manual')return{ok:false,msg:'Hanya pada mode Manual'};this.relay(true,'Dashboard')}
+      else this.relay(false,'Dashboard');
+    }else if(path==='config'){
+      const{password,...rest}=body;Object.assign(this.cfg,rest);store.set('sem_simcfg',this.cfg);
+    }else if(path==='time')this.offset=new Date(body.time.replace(' ','T')).getTime()-Date.now();
+    return{ok:true};
+  }
+};
+function scheduleActive(list,d){
+  const m=d.getHours()*60+d.getMinutes(), today=(d.getDay()+6)%7, yest=(today+6)%7;
+  const min=s=>+s.slice(0,2)*60+ +s.slice(3);
+  return list.some(s=>{if(!s.en)return false;const a=min(s.on),b=min(s.off),t=s.days>>today&1,y=s.days>>yest&1;
+    return a<b?!!(t&&m>=a&&m<b):!!((t&&m>=a)||(y&&m<b))});
+}
+
+/* ---------- MQTT minimal di atas WebSocket ---------- */
+const mq={
+  ws:null,ready:false,buf:new Uint8Array(0),waiting:{},ping:0,retry:0,devOnline:false,
+  str(s){const b=new TextEncoder().encode(s);return[b.length>>8,b.length&255,...b]},
+  pkt(head,body){const len=[];let n=body.length;do{let x=n%128;n=Math.floor(n/128);len.push(n?x|128:x)}while(n);this.ws.send(new Uint8Array([head,...len,...body]))},
+  start(c){
+    this.stop();this.cfg=c;this.base=`sem1/${c.id}/`;
+    let ws;try{ws=new WebSocket(c.url,'mqtt')}catch(e){$('#linkStat').textContent='URL broker tidak valid.';return}
+    this.ws=ws;ws.binaryType='arraybuffer';$('#linkStat').textContent='Menghubungkan ke broker…';
+    ws.onopen=()=>{
+      const flags=2|(c.user?128:0)|(c.pass?64:0);
+      this.pkt(16,[...this.str('MQTT'),4,flags,0,30,...this.str('web'+Math.random().toString(36).slice(2,9)),...(c.user?this.str(c.user):[]),...(c.pass?this.str(c.pass):[])]);
+    };
+    ws.onmessage=e=>{const n=new Uint8Array(e.data),m=new Uint8Array(this.buf.length+n.length);m.set(this.buf);m.set(n,this.buf.length);this.buf=m;this.parse()};
+    ws.onclose=()=>{if(this.ws!==ws)return;this.ready=false;clearInterval(this.ping);$('#linkStat').textContent='Broker terputus, mencoba lagi…';this.retry=setTimeout(()=>this.start(c),5000)};
+  },
+  stop(){clearTimeout(this.retry);clearInterval(this.ping);const w=this.ws;this.ws=null;this.ready=false;this.devOnline=false;this.buf=new Uint8Array(0);if(w)w.close()},
+  parse(){
+    for(;;){
+      const b=this.buf;if(b.length<2)return;let len=0,mul=1,i=1,x;
+      do{if(i>=b.length)return;x=b[i++];len+=(x&127)*mul;mul*=128}while(x&128);
+      if(b.length<i+len)return;
+      const type=b[0]>>4,qos=b[0]>>1&3,body=b.slice(i,i+len);this.buf=b.slice(i+len);
+      if(type===2){
+        if(body[1]!==0){$('#linkStat').textContent='Broker menolak: periksa username/password.';return}
+        this.ready=true;$('#linkStat').textContent='Terhubung ke broker.';
+        const sub=[0,1];['data','config','log','status','ack'].forEach(t=>sub.push(...this.str(this.base+t),0));this.pkt(130,sub);
+        this.ping=setInterval(()=>this.pkt(192,[]),20000);
+      }else if(type===3){
+        const tl=body[0]<<8|body[1],topic=new TextDecoder().decode(body.slice(2,2+tl));
+        const text=new TextDecoder().decode(body.slice(2+tl+(qos?2:0))),key=topic.slice(this.base.length);
+        if(key==='status'){this.devOnline=text==='online';if(!this.devOnline)lastRx=0;render();continue}
+        let j;try{j=JSON.parse(text)}catch(e){continue}
+        if(key==='data')onData(j);else if(key==='config')onConfig(j);else if(key==='log')onLog(j);
+        else if(key==='ack'&&this.waiting[j.id]){this.waiting[j.id](j);delete this.waiting[j.id]}
+      }
+    }
+  },
+  send(path,body){
+    if(!this.ready)return Promise.resolve({ok:false,msg:'Broker belum terhubung'});
+    const id=Math.random().toString(36).slice(2,9),topic=this.base+(path==='cmd'?'cmd':'set');
+    return new Promise(res=>{this.waiting[id]=res;this.pkt(48,[...this.str(topic),...new TextEncoder().encode(JSON.stringify({...body,id,path}))]);
+      setTimeout(()=>{if(this.waiting[id]){delete this.waiting[id];res({ok:false,msg:'Perangkat tidak menjawab'})}},5000)});
+  }
+};
+
+/* ---------- Transport ---------- */
+async function http(path,body){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),4000);
+  try{const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json','X-SEM':'1'},body:JSON.stringify(body),signal:c.signal}:{signal:c.signal,cache:'no-store'});
+    return await r.json()}finally{clearTimeout(t)}
+}
+async function send(path,body,okMsg){
+  if(mode==='none'){toast('Perangkat belum terhubung');return false}
+  let r;
+  try{r=mode==='sim'?sim.send(path,body):mode==='mqtt'?await mq.send(path,body):await http(path,body)}
+  catch(e){r={ok:false,msg:'Gagal menghubungi perangkat'}}
+  toast(r.ok?okMsg:'Gagal: '+(r.msg||'ditolak perangkat'));
+  if(r.ok){if(mode==='sim'){onData(sim.step());onConfig(sim.cfg);onLog(sim.log)}else if(mode==='http')await poll(true)}
+  return r.ok;
+}
+let tick=0;
+async function poll(full){
+  try{onData(await http('data'));if(full||tick%3===0){onConfig(await http('config'));onLog(await http('log'))}}catch(e){}
+  tick++;
+}
+function setMode(m){
+  mode=m;data=null;lastRx=0;series=[];log=[];page=0;dirty=false;
+  recKey=m==='mqtt'?'sem_rows_'+mq.cfg.id:'sem_rows_'+m;
+  rows=m==='sim'||m==='none'?[]:store.get(recKey,[]);lastRow=0;
+  cfg={...DEFAULTS};sim.inject='';$('#simFault').value='';for(const el of $$('form input'))if(!el.closest('#fMqtt'))delete el.dataset.touched;
+  onConfig(cfg);onLog([]);
+  if(m==='sim'){onData(sim.step());onConfig(sim.cfg);onLog(sim.log)}
+  render();
+}
+
+/* ---------- Data masuk ---------- */
+function onData(d){
+  data=d;lastRx=Date.now();
+  series.push(d);if(series.length>60)series.shift();
+  if(Date.now()-lastRow>=9500){
+    lastRow=Date.now();
+    rows.unshift([d.t,...METRICS.map(([k,,,n])=>d[k]==null?'':+(+d[k]).toFixed(n))]);
+    if(rows.length>3000)rows.length=3000;
+    if(mode!=='sim')store.set(recKey,rows);
+    drawTable();
+  }
+  render();
+}
+function onConfig(c){
+  cfg={...cfg,...c};
+  if(!dirty){draft=cfg.sched.map(s=>({...s}));drawSlots()}
+  for(const f of [$('#fProt'),$('#fTarif'),$('#fWifi')])
+    for(const el of f.elements)if(el.name&&el.name!=='password'&&!el.dataset.touched&&el!==document.activeElement)el.value=cfg[el.name]??'';
+  drawTable();render();
+}
+function onLog(l){
+  log=l;
+  $('#logRows').innerHTML=log.length?log.map(e=>`<tr><td class="l">${esc(e.t)}</td><td class="l" ${FAULT[e.type]?'style="color:var(--bad);font-weight:600"':''}>${esc(EVENT[e.type]||e.type)}</td><td class="l">${esc(e.detail)}</td></tr>`).join(''):'<tr><td class="l" colspan="3">Belum ada kejadian.</td></tr>';
+}
+
+/* ---------- Tampilan ---------- */
+const online=()=>mode==='sim'||(!!data&&Date.now()-lastRx<15000&&(mode!=='mqtt'||mq.ready&&mq.devOnline));
+function chip(id,text,cls){const e=$(id);e.textContent=text;e.className='chip '+cls}
+function lamp(id,cls,text){const e=$(id);e.className='lamp '+cls;e.lastElementChild.textContent=text}
+const rp=n=>'Rp '+Math.round(n).toLocaleString('id-ID');
+function render(){
+  const on=online(),d=data||{},q=(k,c)=>on?c:'';
+  $('#simBar').hidden=mode!=='sim';$('#offBar').hidden=on;
+  $('#offTitle').textContent=mode==='none'?'Alat belum terhubung.':'Perangkat OFFLINE.';
+  $('#offText').textContent=mode==='none'?'Data akan tampil setelah ESP32-S3 tersambung.':'Angka terakhir ditampilkan abu-abu. Perintah dinonaktifkan.';
+  $('#simOn').hidden=mode!=='none';
+  chip('#cConn',mode==='sim'?'Simulasi':on?'Online':'Offline',mode==='sim'?'':on?'ok':'');
+  chip('#cLoad','Beban '+(on?(d.relay?'ON':'OFF'):'–'),q(0,d.relay?'ok':''));
+  chip('#cMode','Mode '+(on?(d.mode==='auto'?'Auto':'Manual'):'–'),'');
+  chip('#cSys',on?(d.fault?'Gangguan':'Normal'):'Sistem –',q(0,d.fault?'bad':'ok'));
+  $('#alarmBar').hidden=!(on&&d.fault);
+  $('#alarmText').textContent=d.fault?'⚠ GANGGUAN: '+(FAULT[d.fault]||d.fault)+' — beban diputus':'';
+  $('#clock').textContent=new Date(mode==='sim'?Date.now()+sim.offset:Date.now()).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const bad={v:d.fault==='OV'||d.fault==='UV',i:d.fault==='OC',temp:d.fault==='OT'};
+  $('#metrics').className='grid g4'+(on?'':' stale');
+  const icon='<svg viewBox="0 0 24 24"><path d="M3 12h3v9H3zM8 6h3v15H8zM13 10h3v11h-3zM18 14h3v7h-3z"/></svg>';
+  $('#metrics').innerHTML=METRICS.slice(0,4).map(([k,n,u,dec],j)=>`<div class="stat c${j} ${on&&bad[k]?'alert':''}"><div class="top"><div><b>${d[k]==null?'–':(+d[k]).toFixed(dec)}<small>${u}</small></b>${n}</div>${icon}</div><div class="foot">${on&&bad[k]?'⚠ Di luar batas':'update : '+esc((d.t||'–').slice(11))}</div></div>`).join('');
+  $('#side').innerHTML=`<div class="ring" style="--c:var(--${!on?'off':d.fault?'bad':'ok'})"><span>${!on?'Offline':d.fault?'Gangguan':'Normal'}</span></div><p style="margin:10px 0 12px">Beban <b>${on?(d.relay?'ON':'OFF'):'–'}</b></p><div class="kv">${METRICS.slice(4).map(([k,n,u,dec])=>`<div><small>${n}</small><b class="${on&&bad[k]?'hot':''}">${d[k]==null?'–':(+d[k]).toFixed(dec)} ${u}</b></div>`).join('')}</div>`;
+  const kwh=[['Energi hari ini',d.eDay],['Energi bulan ini',d.eMonth]];
+  $('#costs').innerHTML=kwh.map(([n,v])=>`<div class="card metric"><span>${n}</span><div>${v==null?'–':(+v).toFixed(3)}<small>kWh</small></div></div>`).join('')+
+    [['Biaya hari ini',d.eDay],['Biaya bulan ini',d.eMonth]].map(([n,v])=>`<div class="card metric"><span>${n}</span><div>${v==null?'–':rp(v*cfg.tarif)}</div></div>`).join('');
+  $('#tarifNote').textContent=`Biaya = energi (kWh) × tarif Rp ${(+cfg.tarif).toLocaleString('id-ID')}/kWh. Angka bulan ini adalah pemakaian berjalan.`;
+  drawCharts();
+
+  const auto=d.mode==='auto';
+  $$('[data-act=on]').forEach(b=>b.disabled=!on||auto||!!d.fault||!!d.relay);
+  $$('[data-act=off]').forEach(b=>b.disabled=!on||auto);
+  $$('[data-act=reset]').forEach(b=>b.disabled=!on);
+  $('#mMan').classList.toggle('on',on&&!auto);$('#mAuto').classList.toggle('on',on&&auto);
+  $('#mMan').disabled=$('#mAuto').disabled=!on;
+  $('#ctlHint').textContent=!on?'Perangkat offline.':d.fault?'Terkunci karena gangguan. Atasi penyebabnya lalu tekan Reset Gangguan.':auto?'Mode Auto aktif. Pilih Manual untuk memakai tombol.':'Setiap perintah meminta konfirmasi.';
+  const load=on&&d.relay, fault=on&&d.fault;
+  for(const id of ['#lLoad','#iLoad'])lamp(id,load?'g':'',on?'Beban '+(d.relay?'ON':'OFF'):'Beban –');
+  for(const id of ['#lFault','#iFault'])lamp(id,fault?'r':'',on?(d.fault?'Gangguan':'Tidak ada gangguan'):'Gangguan –');
+  lamp('#lMode',on?'g':'',on?'Mode '+(auto?'Auto':'Manual'):'Mode –');
+  lamp('#iProt',on?(d.fault?'r':'g'):'',on?(d.fault?'Proteksi bekerja':'Proteksi siaga'):'Proteksi –');
+  $('#contactor').textContent=!on?'Tidak diketahui (perangkat offline).':d.fault?'TERBUKA — diputus proteksi: '+(FAULT[d.fault]||d.fault)+'.':d.relay?'TERTUTUP — koil diberi perintah aktif, beban mendapat tegangan.':'TERBUKA — koil tidak aktif, beban padam.';
+  $('#faultInfo').textContent=!on?'Status gangguan tidak diketahui.':d.fault?'Gangguan aktif: '+(FAULT[d.fault]||d.fault):'Tidak ada gangguan aktif.';
+  $('#activeLimits').textContent=`Ambang yang digunakan: arus ${cfg.oc} A · tegangan ${cfg.uv}–${cfg.ov} V · suhu ${cfg.ot} °C`;
+  $('#rtcNow').textContent=on?(d.rtcOk===false?'RTC bermasalah, jadwal tidak dijalankan.':d.t||'–'):'–';
+  $('#syncTime').disabled=!on;$('#saveSlot').disabled=!on;
+  $('#wifiStat').innerHTML='Status Wi-Fi: <b>'+(mode==='sim'?'simulasi':!on?'tidak diketahui':d.wifi?'Terhubung ('+esc(d.ip)+')':'Tidak terhubung, gunakan mode AP')+'</b>';
+  $('#wifiBtn').disabled=!on||mode==='mqtt';
+  $('#wifiBtn').textContent=mode==='mqtt'?'Atur Wi-Fi lewat mode AP':'Simpan Wi-Fi';
+}
+let chartIdx=0;
+function drawCharts(){
+  const W=Math.max(300,$('#charts').clientWidth||700),H=250,L=42;
+  $('#charts').innerHTML=[['v','Tegangan (V)','#01a9ac',4],['i','Arus (A)','#fe9365',1],['p','Daya (W)','#fe5d70',100]].slice(chartIdx,chartIdx+1).map(([k,n,col,span])=>{
+    const v=series.map(s=>+s[k]||0);if(!v.length)return`<div><b>${n}</b><p class="hint">Menunggu data…</p></div>`;
+    let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<span){const m=(hi+lo)/2;lo=m-span/2;hi=m+span/2}if(lo<0){hi-=lo;lo=0}
+    const y=x=>10+(H-30)*(1-(x-lo)/(hi-lo)), x=j=>L+(W-L-6)*(v.length<2?1:j/(v.length-1));
+    const pts=v.map((a,j)=>x(j).toFixed(1)+','+y(a).toFixed(1)).join(' ');
+    const grid=[lo,(lo+hi)/2,hi].map(a=>`<line x1="${L}" x2="${W-6}" y1="${y(a)}" y2="${y(a)}" stroke="#eceef3"/><text x="${L-5}" y="${y(a)+3}" text-anchor="end">${a.toFixed(hi<20?1:0)}</text>`).join('');
+    return`<div><svg class="chart" style="height:${H}px" viewBox="0 0 ${W} ${H}">${grid}<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/><circle cx="${x(v.length-1)}" cy="${y(v[v.length-1])}" r="3.500" fill="${col}"/>${v.map((a,j)=>`<circle cx="${x(j)}" cy="${y(a)}" r="2.500" fill="${col}"/>`).join('')}<text x="${L}" y="${H-4}">${esc(series[0].t.slice(11))}</text><text x="${W-6}" y="${H-4}" text-anchor="end">${esc(series[series.length-1].t.slice(11))}</text></svg></div>`}).join('');
+}
+function drawTable(){
+  const N=10,max=Math.max(0,Math.ceil(rows.length/N)-1);page=Math.min(page,max);
+  $('#dataRows').innerHTML=rows.slice(page*N,page*N+N).map((r,j)=>`<tr><td>${page*N+j+1}</td><td class="l">${esc(r[0])}</td>${r.slice(1).map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="9" class="l">Belum ada data.</td></tr>';
+  $('#dataInfo').textContent=`${rows.length} data · halaman ${page+1} dari ${max+1} · dicatat selama dashboard terbuka (maks. 3000)`;
+  $('#prev').disabled=page===0;$('#next').disabled=page===max;
+}
+function drawSlots(){
+  const card=(s,i)=>`<div class="slot"><div class="row between"><b>Slot ${i+1}</b><span class="chip ${s.en?'ok':''}">${s.en?'Aktif':'Tidak aktif'}</span></div>
+   <p><time>${esc(s.on)} – ${esc(s.off)}</time></p><p class="hint">${DAYS.filter((_,d)=>s.days>>d&1).join(', ')}</p>
+   <div class="row" style="margin-top:10px"><button class="btn" data-edit="${i}">Ubah</button><button class="btn" data-del="${i}">Hapus</button></div></div>`;
+  let h=draft.map(card).join('');
+  for(let i=draft.length;i<4;i++)h+=`<div class="slot empty">Slot ${i+1} kosong<button class="btn" data-edit="${draft.length}">Isi jadwal</button></div>`;
+  $('#slots').innerHTML=h;$('#slotCount').textContent=`(${draft.length}/8)`;
+  $('#addSlot').disabled=draft.length>=8;$('#slotDirty').hidden=!dirty;
+}
+let toastT;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3500)}
+function ask(title,text){
+  return new Promise(res=>{const d=$('#dlg');$('#dTitle').textContent=title;$('#dText').textContent=text;
+    const done=v=>{d.close();d.oncancel=null;res(v)};$('#dYes').onclick=()=>done(true);$('#dNo').onclick=()=>done(false);d.oncancel=()=>res(false);d.showModal()});
+}
+function csv(name,head,list){
+  const q=x=>{let s=String(x);if(/^[=+\-@]/.test(s)&&isNaN(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+[head,...list].map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+/* ---------- Interaksi ---------- */
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$$('#nav button').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach((p,i)=>p.classList.toggle('on',i===+b.dataset.p));scrollTo(0,0)};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act],[data-mode],[data-edit],[data-del]');if(!b)return;
+  const{act,mode:m,edit,del}=b.dataset;
+  if(act==='on'||act==='off'){
+    if(await ask('Konfirmasi perintah',`Yakin ingin ${act==='on'?'MENYALAKAN':'MEMATIKAN'} beban?`))send('cmd',{cmd:act},'Beban '+act.toUpperCase());
+  }else if(act==='reset'){
+    if(await ask('Reset gangguan','Pastikan penyebab gangguan sudah diperbaiki.'))send('cmd',{cmd:'reset'},'Gangguan direset');
+  }else if(m){
+    if(data&&data.mode!==m&&await ask('Ganti mode',m==='auto'?'Beban akan mengikuti jadwal.':'Beban akan dimatikan saat pindah ke Manual.'))send('cmd',{cmd:'mode',mode:m},'Mode '+m);
+  }else if(edit!==undefined)openSlot(+edit);
+  else if(del!==undefined&&await ask('Hapus jadwal',`Hapus slot ${+del+1}? Tekan Simpan setelahnya.`)){draft.splice(+del,1);dirty=true;drawSlots()}
+});
+$('#dayBoxes').innerHTML=DAYS.map((d,i)=>`<label><input type="checkbox" name="d${i}">${d}</label>`).join('');
+let editIdx=0;
+function openSlot(i){
+  editIdx=i;const s=draft[i]||{on:'07:00',off:'17:00',days:31,en:true},f=$('#fSlot').elements;
+  f.on.value=s.on;f.off.value=s.off;f.en.checked=s.en;DAYS.forEach((_,d)=>f['d'+d].checked=!!(s.days>>d&1));$('#edit').showModal();
+}
+$('#addSlot').onclick=()=>openSlot(draft.length);
+$('#eNo').onclick=()=>$('#edit').close();
+$('#fSlot').onsubmit=e=>{
+  e.preventDefault();const f=e.target.elements;let days=0;DAYS.forEach((_,d)=>{if(f['d'+d].checked)days|=1<<d});
+  if(!days)return toast('Pilih minimal satu hari');
+  if(f.on.value===f.off.value)return toast('Waktu ON dan OFF tidak boleh sama');
+  draft[editIdx]={on:f.on.value,off:f.off.value,days,en:f.en.checked};dirty=true;drawSlots();$('#edit').close();
+};
+$('#saveSlot').onclick=async()=>{const sent=draft.map(s=>({...s}));dirty=false;if(!await send('config',{sched:sent},'Jadwal tersimpan')){dirty=true;draft=sent}drawSlots()};
+$('#syncTime').onclick=()=>send('time',{time:stamp()},'Jam RTC diperbarui');
+for(const f of [$('#fProt'),$('#fTarif'),$('#fWifi')])f.addEventListener('input',e=>e.target.dataset.touched=1);
+const clean=f=>[...f.elements].forEach(el=>delete el.dataset.touched);
+$('#fProt').onsubmit=async e=>{
+  e.preventDefault();const b=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,+v]));
+  if(b.uv>=b.ov)return toast('Under Voltage harus lebih kecil dari Over Voltage');
+  if(await ask('Simpan batas proteksi',`Arus ${b.oc} A, tegangan ${b.uv}–${b.ov} V, suhu ${b.ot} °C?`)&&await send('config',b,'Batas proteksi tersimpan'))clean(e.target);
+};
+$('#fTarif').onsubmit=async e=>{e.preventDefault();if(await send('config',{tarif:+e.target.elements.tarif.value},'Tarif tersimpan'))clean(e.target)};
+$('#fWifi').onsubmit=async e=>{
+  e.preventDefault();const f=e.target.elements,p=f.password.value;
+  if(p&&p.length<8)return toast('Password minimal 8 karakter');
+  if(await ask('Simpan Wi-Fi',`Perangkat akan mencoba terhubung ke "${f.ssid.value}".`)&&await send('config',{ssid:f.ssid.value,password:p},'Wi-Fi tersimpan')){f.password.value='';clean(e.target)}
+};
+$('#fMqtt').onsubmit=e=>{
+  e.preventDefault();const c=Object.fromEntries(new FormData(e.target));c.id=c.id.trim()||'kelompokA';
+  if(!/^wss?:\/\//.test(c.url))return toast('URL harus diawali wss:// atau ws://');
+  store.set('sem_mqtt',c);mq.start(c);setMode('mqtt');
+};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;chartIdx=+b.dataset.k;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));drawCharts()};
+$('#dlSide').onclick=()=>$('#dlData').click();
+$('#useSim').onclick=()=>{mq.stop();store.set('sem_mqtt',null);$('#linkStat').textContent='';setMode(local?'http':'none')};
+$('#simOn').onclick=()=>setMode('sim');
+$('#simOff').onclick=()=>{const c=store.get('sem_mqtt',null);if(local){setMode('http');poll(true)}else if(c){mq.start(c);setMode('mqtt')}else setMode('none')};
+$('#simFault').onchange=e=>{sim.inject=e.target.value;onData(sim.step());onLog(sim.log)};
+$('#prev').onclick=()=>{page--;drawTable()};$('#next').onclick=()=>{page++;drawTable()};
+$('#dlData').onclick=()=>csv(mode==='sim'?'data-SIMULASI.csv':'data-energi.csv',['No','Waktu','Tegangan (V)','Arus (A)','Daya (W)','Energi (kWh)','Frekuensi (Hz)','Faktor daya','Suhu (C)'],rows.map((r,i)=>[i+1,...r]));
+$('#clrData').onclick=async()=>{if(await ask('Hapus data','Hapus semua data akuisisi di browser ini?')){rows=[];if(mode!=='sim')store.set(recKey,rows);drawTable()}};
+$('#dlLog').onclick=()=>{if(mode==='http')location.href='/log.csv';else csv(mode==='sim'?'log-SIMULASI.csv':'log-kejadian.csv',['Waktu','Kejadian','Keterangan'],log.map(e=>[e.t,EVENT[e.type]||e.type,e.detail]))};
+
+/* ---------- Mulai ---------- */
+(async()=>{
+  const saved=store.get('sem_mqtt',null);
+  if(saved)for(const k in saved){const el=$('#fMqtt').elements[k];if(el)el.value=saved[k]}
+  if(location.protocol.startsWith('http'))try{const d=await http('data');local=typeof d.v!=='undefined'}catch(e){}
+  if(local){setMode('http');await poll(true)}else if(saved){mq.start(saved);setMode('mqtt')}else setMode('none');
+  let busy=false;
+  setInterval(async()=>{
+    if(mode==='http'&&!busy){busy=true;await poll();busy=false}
+    render();
+  },2000);
+  setInterval(()=>{if(mode==='sim')onData(sim.step())},2000);
+})();
+</script>
+</body>
+</html>
